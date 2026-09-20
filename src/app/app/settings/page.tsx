@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requirePermission } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
-import { BusinessForm, OwnPasswordForm } from "./settings-forms";
+import { BusinessForm, OwnPasswordForm, RetentionForm } from "./settings-forms";
 
 export const metadata: Metadata = { title: "الإعدادات" };
 
@@ -14,6 +14,7 @@ export default async function SettingsPage() {
       db.transfer.count({ where: { businessId: user.businessId } }),
       db.rawMessage.count({ where: { businessId: user.businessId } }),
       db.user.count({ where: { businessId: user.businessId } }),
+      db.notificationEvent.count({ where: { businessId: user.businessId } }),
     ]),
   ]);
 
@@ -34,14 +35,12 @@ export default async function SettingsPage() {
       </Card>
       <Card>
         <CardHeader title="البيانات والاحتفاظ" />
-        <div className="space-y-2 p-5 text-sm text-muted">
-          <p className="tnum">
-            لدى المنشأة {counts[0]} تحويل و{counts[1]} رسالة و{counts[2]} مستخدم.
+        <div className="space-y-4 p-5 text-sm">
+          <p className="tnum text-muted">
+            لدى المنشأة {counts[3]} إشعار ملتقط و{counts[0]} تحويل SMS و{counts[1]} رسالة SMS و{counts[2]} مستخدم.
           </p>
-          <p>
-            تُحفظ الرسائل الأصلية والتحويلات دون حد زمني في هذه النسخة. سياسة الاحتفاظ والحذف التلقائي ستُضاف عند تحديد المتطلبات القانونية
-            للمنشأة.
-          </p>
+          <RetentionForm days={business.retentionDays} />
+          <p className="text-xs text-muted">الإشعارات بيانات مالية وشخصية: تُحذف تلقائيًا بعد المدة المحددة، ولا تُرفع إلى أي خدمة خارجية أو ذكاء اصطناعي.</p>
         </div>
       </Card>
     </div>

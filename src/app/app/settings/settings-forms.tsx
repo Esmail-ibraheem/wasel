@@ -3,6 +3,7 @@
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Field, Input } from "@/components/ui";
 import { changeOwnPassword, updateBusiness } from "./actions";
+import { updateRetention } from "../devices/actions";
 
 export function BusinessForm({ name }: { name: string }) {
   return (
@@ -36,6 +37,21 @@ export function OwnPasswordForm() {
           <div className="sm:col-span-3">
             <SubmitButton variant="secondary">تغيير كلمة المرور</SubmitButton>
           </div>
+        </>
+      )}
+    </ActionForm>
+  );
+}
+
+export function RetentionForm({ days }: { days: number }) {
+  return (
+    <ActionForm action={updateRetention} className="flex flex-wrap items-end gap-3">
+      {(state) => (
+        <>
+          <Field label="مدة الاحتفاظ بالإشعارات (أيام)" hint="0 = بلا حذف تلقائي" error={state?.errors?.retentionDays} className="w-56">
+            <Input name="retentionDays" type="number" min={0} max={3650} defaultValue={days} />
+          </Field>
+          <SubmitButton variant="secondary">حفظ</SubmitButton>
         </>
       )}
     </ActionForm>

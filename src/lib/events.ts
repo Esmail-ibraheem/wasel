@@ -17,7 +17,33 @@ export interface TransferEvent {
   createdAt: string;
 }
 
-export type WaselEvent = TransferEvent;
+export interface CaptureEvent {
+  type: "capture";
+  businessId: string;
+  /** Public event shape (see lib/capture/events.ts) */
+  event: {
+    id: string;
+    packageName: string;
+    appName: string;
+    title: string | null;
+    text: string;
+    postedAt: string;
+    capturedAt: string;
+    receivedAt: string;
+    isTest: boolean;
+    amount: number | null;
+    currency: string | null;
+    reference: string | null;
+    senderName: string | null;
+    walletCode: string | null;
+    color: string | null;
+  };
+  /** userId → notificationId for the in-app bell */
+  notifications: Record<string, string>;
+  createdAt: string;
+}
+
+export type WaselEvent = TransferEvent | CaptureEvent;
 
 const g = globalThis as unknown as { __waselBus?: EventEmitter };
 const bus = g.__waselBus ?? (g.__waselBus = new EventEmitter());

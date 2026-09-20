@@ -99,7 +99,7 @@ async function phone(id: string) {
 describe("ingestSms", () => {
   it("parses a Jaib message into a NEW transfer, notifies active users, audits and publishes", async () => {
     const received: string[] = [];
-    const unsub = subscribe(businessId, (e) => received.push(e.transferId));
+    const unsub = subscribe(businessId, (e) => e.type === "transfer" && received.push(e.transferId));
 
     const r = await ingestSms({
       phone: await phone(phoneId),

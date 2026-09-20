@@ -7,6 +7,7 @@ import { requireSuperAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
 import { issueLicense } from "@/lib/licensing/service";
 import { LICENSE_STATUSES } from "@/lib/licensing/access";
+import { seedDefaultAllowedApps } from "@/lib/capture/apps";
 import type { ActionState } from "@/components/form";
 
 const licenseForm = z.object({
@@ -51,6 +52,8 @@ export async function approveBusiness(_prev: ActionState, formData: FormData): P
     where: { id },
     data: { status: "ACTIVE", activatedAt: new Date(), reviewedById: admin.id, reviewedAt: new Date(), reviewNote: null },
   });
+  // A fresh tenant gets the known wallet apps pre-listed (package names to be confirmed on the phone).
+  await seedDefaultAllowedApps(id);
   await audit({ action: "BUSINESS_APPROVED", businessId: id, userId: admin.id, entityType: "Business", entityId: id, details: { publicId: biz.publicId, license: license.key } });
   await audit({ action: "LICENSE_ISSUED", businessId: id, userId: admin.id, entityType: "License", entityId: license.id, details: { key: license.key, plan: license.plan, expiresAt: license.expiresAt } });
   refresh(id);

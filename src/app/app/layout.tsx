@@ -15,11 +15,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const nav: NavItem[] = [
     { href: "/app", label: "نظرة عامة", icon: "home", exact: true },
-    { href: "/app/transfers", label: "التحويلات", icon: "transfers" },
+    { href: "/app/events", label: "الإشعارات الملتقطة", icon: "messages" },
   ];
-  if (can(user.role, "messages.view")) nav.push({ href: "/app/messages", label: "الرسائل الواردة", icon: "messages" });
-  if (can(user.role, "phones.manage")) nav.push({ href: "/app/phones", label: "أرقام الهواتف", icon: "phone" });
-  if (can(user.role, "wallets.manage")) nav.push({ href: "/app/wallets", label: "المحافظ", icon: "wallet" });
+  if (can(user.role, "phones.manage")) nav.push({ href: "/app/devices", label: "الأجهزة (هواتف وشاشات)", icon: "phone" });
+  if (can(user.role, "wallets.manage")) nav.push({ href: "/app/apps", label: "التطبيقات المسموحة", icon: "wallet" });
+  nav.push({ href: "/app/transfers", label: "التحويلات (SMS)", icon: "transfers" });
+  if (can(user.role, "messages.view")) nav.push({ href: "/app/messages", label: "رسائل SMS", icon: "messages" });
+  if (can(user.role, "phones.manage")) nav.push({ href: "/app/phones", label: "أرقام SMS", icon: "phone" });
+  if (can(user.role, "wallets.manage")) nav.push({ href: "/app/wallets", label: "أنماط المحافظ", icon: "wallet" });
   if (can(user.role, "users.manage")) nav.push({ href: "/app/users", label: "المستخدمون", icon: "users" });
   if (can(user.role, "audit.view")) nav.push({ href: "/app/audit", label: "سجل التدقيق", icon: "audit" });
   nav.push({ href: "/app/notifications", label: "الإشعارات", icon: "bell" });

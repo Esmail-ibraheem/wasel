@@ -6,6 +6,7 @@ import { SEED_WALLETS } from "../src/lib/parser/seed-templates";
 import { ingestSms } from "../src/lib/ingest";
 import { businessPublicId } from "../src/lib/licensing/ids";
 import { issueLicense } from "../src/lib/licensing/service";
+import { KNOWN_WALLET_APPS, seedDefaultAllowedApps } from "../src/lib/capture/apps";
 
 const db = new PrismaClient();
 
@@ -17,11 +18,19 @@ async function main() {
     const existing = await db.wallet.findUnique({ where: { code: w.code }, include: { templates: { select: { name: true } } } });
     if (!existing) {
       await db.wallet.create({
-        data: { code: w.code, name: w.name, senderIds: JSON.stringify(w.senderIds), templates: { create: w.templates } },
+        data: {
+          code: w.code,
+          name: w.name,
+          senderIds: JSON.stringify(w.senderIds),
+          packageName: KNOWN_WALLET_APPS.find((k) => k.walletCode === w.code)?.packageName ?? null,
+          templates: { create: w.templates },
+        },
       });
       console.log(`wallet ${w.code} created`);
       continue;
     }
+    const pkg = KNOWN_WALLET_APPS.find((k) => k.walletCode === w.code)?.packageName;
+    if (pkg && existing.packageName !== pkg) await db.wallet.update({ where: { id: existing.id }, data: { packageName: pkg } });
     const have = new Set(existing.templates.map((t) => t.name));
     const missing = w.templates.filter((t) => !have.has(t.name));
     if (missing.length) {
@@ -72,6 +81,7 @@ async function main() {
     },
   });
   const demoLicense = await issueLicense({ businessId: biz.id, plan: "تجريبية", days: 365, maxPhones: 5, maxUsers: 10, maxDevices: 3, note: "ترخيص المنشأة التجريبية" });
+  await seedDefaultAllowedApps(biz.id);
   console.log(`demo business ${biz.publicId} · license ${demoLicense.key}`);
   const owner = await db.user.create({
     data: { businessId: biz.id, username: "owner", fullName: "عبدالله النور", passwordHash: hashPassword("Owner@12345"), role: "OWNER" },

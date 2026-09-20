@@ -40,6 +40,13 @@ export const AUDIT_ACTIONS = {
   DEVICE_REGISTERED: "تسجيل جهاز",
   DEVICE_UPDATED: "تعديل جهاز",
   LICENSE_ACTIVATION_FAILED: "محاولة تفعيل فاشلة",
+  EVENT_RECEIVED: "التقاط إشعار",
+  DEVICE_REVOKED: "إلغاء جهاز",
+  APP_ALLOWED: "إضافة تطبيق مسموح",
+  APP_UPDATED: "تعديل تطبيق مسموح",
+  APP_REMOVED: "حذف تطبيق مسموح",
+  BUSINESS_DATA_DELETED: "حذف بيانات منشأة",
+  RETENTION_APPLIED: "تطبيق سياسة الاحتفاظ",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

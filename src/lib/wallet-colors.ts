@@ -18,3 +18,20 @@ export function walletColors(code: string): { color: string; soft: string } {
   for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) | 0;
   return FALLBACKS[Math.abs(h) % FALLBACKS.length];
 }
+
+/** Plain hex colours for clients that cannot read CSS variables (display page, native apps). */
+const HEX: Record<string, string> = {
+  jaib: "#c23b3b",
+  floosak: "#1f8a5b",
+  cash: "#2b6cb0",
+  onecash: "#d9662b",
+  jawali: "#7a3e9d",
+};
+
+export function walletHex(code: string): string {
+  if (HEX[code]) return HEX[code];
+  let h = 0;
+  for (const ch of code) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const palette = ["#37587e", "#d99a1e", "#0f766e", "#9f1239"];
+  return palette[Math.abs(h) % palette.length];
+}

@@ -11,17 +11,19 @@ datasource db {
 
 /// status: PENDING | ACTIVE | SUSPENDED | REJECTED  (activation is decided by the platform owner only)
 model Business {
-  id           String    @id @default(cuid())
-  publicId     String    @unique
-  name         String
-  status       String    @default("PENDING")
-  contactPhone String?
-  contactNote  String?
-  activatedAt  DateTime?
-  reviewNote   String?
-  reviewedById String?
-  reviewedAt   DateTime?
-  createdAt    DateTime  @default(now())
+  id            String    @id @default(cuid())
+  publicId      String    @unique
+  name          String
+  status        String    @default("PENDING")
+  contactPhone  String?
+  contactNote   String?
+  activatedAt   DateTime?
+  reviewNote    String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  /// Days to keep captured notification events (0 = keep forever).
+  retentionDays Int       @default(90)
+  createdAt     DateTime  @default(now())
 
   users         User[]
   phones        PhoneNumber[]
@@ -33,6 +35,9 @@ model Business {
   licenses      License[]
   installations Installation[]
   devices       Device[]
+  allowedApps   AllowedApp[]
+  events        NotificationEvent[]
+  pairingCodes  PairingCode[]
 }
 
 /// status: PENDING | ACTIVE | SUSPENDED | EXPIRED
@@ -78,7 +83,7 @@ model Installation {
   @@index([businessId])
 }
 
-/// A device that checks in with the central server. kind: PHONE | DESKTOP | SERVER | OTHER · status: ACTIVE | BLOCKED
+/// A device that talks to the central server. kind: PHONE (captures notifications) | DISPLAY (shows them) | DESKTOP | SERVER | OTHER · status: ACTIVE | BLOCKED
 model Device {
   id             String        @id @default(cuid())
   publicId       String        @unique
@@ -97,9 +102,100 @@ model Device {
   tokenHash      String        @unique
   lastSeenAt     DateTime?
   lastIp         String?
+  /// Display options (JSON) for DISPLAY devices; free-form metadata for others.
+  settings       String?
+  registeredById String?
   createdAt      DateTime      @default(now())
 
+  events     NotificationEvent[]
+  deliveries NotificationDelivery[]
+  pairing    PairingCode[]
+
   @@index([businessId])
+}
+
+/// Wallet apps a business allows its phones to capture, identified by Android packageName (never by display name alone).
+model AllowedApp {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  packageName String
+  label       String
+  color       String?
+  walletId    String?
+  wallet      Wallet?  @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  isEnabled   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([businessId, packageName])
+}
+
+/// Temporary code a display shows; a signed-in user (web or phone app) claims it to bind the display to the business.
+model PairingCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  secretHash  String    @unique
+  displayName String?
+  platform    String?
+  expiresAt   DateTime
+  claimedAt   DateTime?
+  /// Device token encrypted for the display (AES-GCM); released once on pickup, then the row is deleted.
+  handoff     String?
+  businessId  String?
+  business    Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  deviceId    String?
+  device      Device?   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+}
+
+/// A notification captured on a phone, stored exactly as posted. Optional extracted fields never replace the text.
+/// deliveryStatus: RECEIVED | DELIVERED | ACKNOWLEDGED
+model NotificationEvent {
+  id             String    @id @default(cuid())
+  businessId     String
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  eventId        String
+  packageName    String
+  appName        String
+  title          String?
+  text           String
+  postedAt       DateTime
+  capturedAt     DateTime
+  receivedAt     DateTime  @default(now())
+  displayedAt    DateTime?
+  acknowledgedAt DateTime?
+  deliveryStatus String    @default("RECEIVED")
+  attempt        Int       @default(1)
+  isTest         Boolean   @default(false)
+  phoneError     String?
+  // Optional extraction (Phase 6). Informational only — not a financial verification.
+  amount         Float?
+  currency       String?
+  reference      String?
+  senderName     String?
+  walletCode     String?
+  color          String?
+
+  deliveries NotificationDelivery[]
+
+  @@unique([deviceId, eventId])
+  @@index([businessId, receivedAt])
+}
+
+/// Per-display delivery + acknowledgement, so reconnects never repeat a card.
+model NotificationDelivery {
+  id             String            @id @default(cuid())
+  eventId        String
+  event          NotificationEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device            @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  deliveredAt    DateTime          @default(now())
+  acknowledgedAt DateTime?
+
+  @@unique([eventId, deviceId])
+  @@index([deviceId, acknowledgedAt])
 }
 
 /// role: OWNER | MANAGER | ACCOUNTANT | EMPLOYEE
@@ -170,6 +266,9 @@ model Wallet {
   businesses  BusinessWallet[]
   rawMessages RawMessage[]
   transfers   Transfer[]
+  allowedApps AllowedApp[]
+  /// Android packageName of the wallet app (suggestion for AllowedApp; verify on the phone).
+  packageName String?
 }
 
 /// Regex with named groups: amount, currency, senderName, senderPhone, reference, date, time, account, balance

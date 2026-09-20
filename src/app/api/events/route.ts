@@ -79,7 +79,12 @@ export async function GET(req: Request) {
       unsubscribe = subscribe(businessId, (e) => {
         const notificationId = e.notifications[userId];
         if (!notificationId) return;
-        deliver({ id: notificationId, transferId: e.transferId, title: e.title, body: e.body, createdAt: new Date(e.createdAt) });
+        if (e.type === "transfer") {
+          deliver({ id: notificationId, transferId: e.transferId, title: e.title, body: e.body, createdAt: new Date(e.createdAt) });
+        } else {
+          const headline = e.event.amount ? `${e.event.amount} ${e.event.currency ?? ""} — ${e.event.appName}` : e.event.appName;
+          deliver({ id: notificationId, transferId: null, title: `إشعار جديد: ${headline}`, body: e.event.text.slice(0, 140), createdAt: new Date(e.createdAt) });
+        }
       });
 
       let polling = false;
