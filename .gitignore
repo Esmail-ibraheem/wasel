@@ -16,3 +16,8 @@ tsconfig.tsbuildinfo
 .claude/skills/
 skills-lock.json
 .env.vercel.local
+apps/*/build/
+apps/*/app/build/
+apps/*/.gradle/
+apps/*/.kotlin/
+apps/*/local.properties

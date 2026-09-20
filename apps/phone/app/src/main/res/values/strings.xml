@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">واصل</string>
+    <string name="channel_test">إشعارات تجريبية</string>
+    <string name="channel_test_desc">إشعار يرسله واصل لاختبار مسار الالتقاط والعرض</string>
+    <string name="test_title">إشعار تجريبي من واصل</string>
+    <string name="test_text">هذا إشعار تجريبي للتأكد من وصول الإشعارات إلى الشاشة. لا يمثل عملية مالية.</string>
+    <string name="test_badge">تجريبي</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_log">السجل</string>
+
+    <string name="setup_step">الخطوة %1$d من %2$d</string>
+    <string name="setup_intro_title">ماذا يفعل هذا التطبيق؟</string>
+    <string name="setup_intro_body">يقرأ واصل الإشعارات التي تنشرها تطبيقات المحافظ الإلكترونية التي تختارها أنت (مثل جيب وجوالي وفلوسك) على هذا الهاتف، ويحفظها محليًا ثم يرسلها عبر الإنترنت إلى خادم واصل لتُعرض على شاشة المحل.</string>
+    <string name="setup_disclosure">إفصاح: يستخدم التطبيق صلاحية «الوصول إلى الإشعارات» لقراءة إشعارات التطبيقات المختارة فقط. لا يقرأ الرسائل النصية SMS، ولا يدخل إلى تطبيقات المحافظ، ولا ينفذ أي عملية مالية، ولا يقرأ إشعارات واتساب أو أي تطبيق آخر غير مختار. تُعامل الإشعارات كبيانات مالية وشخصية وتُرسل عبر HTTPS فقط.</string>
+    <string name="setup_agree">فهمت، متابعة</string>
+
+    <string name="setup_access_title">صلاحية الوصول إلى الإشعارات</string>
+    <string name="setup_access_body">افتح الإعدادات، ابحث عن «واصل» في قائمة الوصول إلى الإشعارات وفعّله، ثم عُد إلى هنا.</string>
+    <string name="access_granted">الوصول إلى الإشعارات مفعّل</string>
+    <string name="access_missing">الوصول إلى الإشعارات غير مفعّل</string>
+    <string name="open_access_settings">فتح إعدادات الإشعارات</string>
+    <string name="recheck">إعادة التحقق</string>
+    <string name="next">التالي</string>
+
+    <string name="setup_apps_title">تطبيقات المحافظ</string>
+    <string name="setup_apps_body">اختر التطبيقات التي تريد التقاط إشعاراتها. يتم التعرف عليها باسم الحزمة (package name). أي تطبيق غير مختار يُتجاهل تمامًا.</string>
+    <string name="apps_allowed_header">المسموح بها</string>
+    <string name="apps_installed_header">التطبيقات المثبتة على هذا الهاتف</string>
+    <string name="apps_manual_header">إضافة باسم الحزمة يدويًا</string>
+    <string name="app_label">الاسم الظاهر</string>
+    <string name="not_installed">غير مثبت</string>
+    <string name="add">إضافة</string>
+    <string name="remove">إزالة</string>
+
+    <string name="setup_register_title">تسجيل الهاتف في حساب المنشأة</string>
+    <string name="setup_register_body">سجّل الدخول بحساب مالك أو مدير المنشأة. لا تُحفظ كلمة المرور على الهاتف؛ يحصل الهاتف على رمز جهاز خاص به يمكن إلغاؤه من لوحة التحكم.</string>
+    <string name="server_url">عنوان الخادم</string>
+    <string name="username">اسم المستخدم</string>
+    <string name="password">كلمة المرور</string>
+    <string name="device_name">اسم هذا الهاتف</string>
+    <string name="register_phone">تسجيل الهاتف</string>
+    <string name="registered_as">مسجّل في: %1$s</string>
+    <string name="unregister">إلغاء التسجيل من هذا الهاتف</string>
+
+    <string name="setup_done_title">جاهز</string>
+    <string name="setup_done_body">أرسل إشعارًا تجريبيًا وتأكد من ظهوره على الشاشة. اترك التطبيق مثبتًا؛ يعمل في الخلفية تلقائيًا وبعد إعادة التشغيل.</string>
+    <string name="battery_title">استثناء من توفير البطارية</string>
+    <string name="battery_body">بعض الهواتف (Xiaomi، Samsung، Huawei…) توقف التطبيقات في الخلفية. استثنِ واصل حتى لا تتوقف قراءة الإشعارات.</string>
+    <string name="battery_button">استثناء واصل من توفير البطارية</string>
+    <string name="battery_ok">مستثنى من توفير البطارية</string>
+    <string name="battery_missing">قد يوقفه توفير البطارية</string>
+    <string name="send_test">إرسال إشعار تجريبي</string>
+    <string name="finish">إنهاء الإعداد</string>
+
+    <string name="not_registered">الهاتف غير مسجّل</string>
+    <string name="server_connected">متصل بالخادم</string>
+    <string name="server_disconnected">غير متصل بالخادم %1$s</string>
+    <string name="business_inactive">حساب المنشأة غير فعّال (%1$s)</string>
+    <string name="pending_count">إشعارات بانتظار الإرسال: %1$d</string>
+    <string name="last_sync">آخر مزامنة: %1$s</string>
+    <string name="last_captured">آخر إشعار ملتقط</string>
+    <string name="nothing_yet">لا شيء بعد</string>
+    <string name="test_connection">اختبار الاتصال</string>
+    <string name="flush_queue">إعادة إرسال المعلّق الآن</string>
+
+    <string name="st_captured">ملتقط — بانتظار الإرسال</string>
+    <string name="st_pending">جارٍ الإرسال</string>
+    <string name="st_uploaded">أُرسل إلى الخادم</string>
+    <string name="st_failed">فشل الإرسال (محاولة %1$d) %2$s</string>
+    <string name="st_ignored">تجاهله الخادم (تطبيق غير مسموح)</string>
+
+    <string name="msg_registered">تم تسجيل الهاتف بنجاح</string>
+    <string name="msg_connection_ok">الاتصال بالخادم يعمل</string>
+    <string name="msg_test_sent">أُرسل إشعار تجريبي — راقب الشاشة</string>
+    <string name="msg_flush">جارٍ إعادة الإرسال</string>
+    <string name="msg_app_added">تمت إضافة التطبيق</string>
+    <string name="err_credentials">اسم المستخدم أو كلمة المرور غير صحيحة</string>
+    <string name="err_forbidden">هذا الحساب لا يملك صلاحية تسجيل الهواتف (يلزم مالك أو مدير)</string>
+    <string name="err_inactive">حساب المنشأة غير مفعّل بعد — تواصل مع مالك النظام</string>
+    <string name="err_limit">وصلت المنشأة إلى الحد الأقصى من الهواتف</string>
+    <string name="err_network">تعذّر الوصول إلى الخادم — تحقق من الإنترنت وعنوان الخادم</string>
+    <string name="err_revoked">أُلغي هذا الهاتف من لوحة التحكم</string>
+    <string name="err_notifications_disabled">فعّل إشعارات واصل من إعدادات النظام أولًا</string>
+    <string name="err_generic">خطأ: %1$s</string>
+</resources>
