@@ -89,3 +89,19 @@ Android forwarder, official wallet API verification, invoice linking, Excel/PDF 
 **Central verification API** (`/api/license/*`): `activate` registers installation+device for a license key and returns a device token; `check` is the heartbeat; every response is Ed25519-signed over canonical JSON with `nonce` + `serverTime`, public key at `/api/license/public-key` and in `/admin/licensing`. Private key derived from `LICENSE_SIGNING_SEED` (required in production). Client policy: stop if status ≠ ACTIVE or no valid signed ACTIVE within `graceSec` (3 days); check every `checkIntervalSec` (6 h).
 
 **Admin**: `/admin` pending queue + businesses table; `/admin/businesses/[id]` approve (issues first license), reject/suspend with a note shown to the client, reactivate, issue/extend/suspend licenses, edit limits, block installations/devices. All actions audited.
+
+---
+
+## Addendum 2026-09-20 — Pivot to notification capture (requirements doc v1.0)
+
+The owner's requirements document replaces SMS as the source with **Android notifications posted by the wallet apps themselves**, captured on a phone in the shop and shown on a **remote display** (Android TV box or Windows PC). No SMS permissions, no Sender ID, no wallet login, no financial operations. The original notification text is stored and displayed verbatim; amount/reference extraction is optional and informational.
+
+**Components**
+- `apps/phone` (Kotlin): `NotificationListenerService` filtered by `packageName` allow-list synced from the server; Room queue with states captured → pending_upload → uploaded / upload_failed; WorkManager upload with exponential backoff + 15-min periodic sync; boot receiver; setup wizard (disclosure → notification access → app picker (installed apps + manual package) → registration with owner/manager credentials → test); home status screen; local log.
+- Server: `AllowedApp`, `PairingCode` (5-min single-use, token handoff sealed with AES-GCM so it works across serverless instances), `NotificationEvent` (+ per-display `NotificationDelivery` for ack/no-replay), `Device` kinds PHONE/DISPLAY. Endpoints per doc §10: phone register/config/allowed-apps, notifications ingest/list/acknowledge, display pair (start/poll/claim/reset), display SSE stream + settings, devices list/revoke. Business retention (`retentionDays`).
+- Display: `/display` web page (pairing code + QR, big RTL cards with wallet colour, latest/list modes, pin-until-ack, chime, night mode, offline banner + local cache, auto-reconnect); `apps/display-tv` WebView kiosk with boot autostart; `apps/display-windows` Edge kiosk launcher.
+- Panel: `/app/events`, `/app/devices` (claim display by code, revoke), `/app/apps`; overview leads with captured events. SMS path kept as a secondary/legacy source.
+
+**Verified** (emulator API 33 + local server + browser display): capture → upload → display in seconds; unknown package ignored; duplicate eventId rejected; offline capture then automatic resend; app's own test notification flagged `isTest`; revoked display/phone rejected immediately; pairing token handed over exactly once.
+
+**Left for the owner** (needs real hardware): real wallet apps' package names and notification formats, manufacturer battery behaviour, TV box autostart, reboot survival on the actual phone — see `docs/TESTING-CHECKLIST.md`.
